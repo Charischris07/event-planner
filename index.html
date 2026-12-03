@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="container">
+    <header>
+      <h1>📅 Event Planner</h1>
+      <p class="subtitle">Plan your classes, exams and everything in between.</p>
+    </header>
+
+    <form id="event-form" class="card">
+      <input type="text" id="event-title" placeholder="Event title" required>
+
+      <div class="row">
+        <select id="event-category">
+          <option value="study">📚 Study</option>
+          <option value="exam">📝 Exam</option>
+          <option value="meeting">💼 Meeting</option>
+          <option value="personal">🌿 Personal</option>
+          <option value="social">🎉 Social</option>
+        </select>
+        <input type="date" id="event-date" required>
+        <input type="time" id="event-time" required>
+      </div>
+
+      <textarea id="event-notes" placeholder="Notes (optional)" rows="2"></textarea>
+      <button type="submit">Add Event</button>
+    </form>
+
+    <p id="empty-state" class="empty">No events yet. Add your first one above! ✨</p>
+    <ul id="event-list"></ul>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
