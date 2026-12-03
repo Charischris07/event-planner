@@ -54,7 +54,6 @@ function formatDateTime(date, time) {
   });
 }
 
-// Does this event match the search box and the category filter?
 function matchesFilters(ev) {
   const query = searchInput.value.trim().toLowerCase();
   const categoryOk = filterSelect.value === "all" || ev.category === filterSelect.value;
@@ -64,7 +63,6 @@ function matchesFilters(ev) {
   return categoryOk && searchOk;
 }
 
-// Work out the countdown text and its colour style
 function getCountdown(ev) {
   if (ev.done) return { text: "Completed ✔", level: "done" };
 
@@ -79,7 +77,6 @@ function getCountdown(ev) {
     return { text: "In " + Math.max(diffMinutes, 1) + " min", level: "soon" };
   }
 
-  // Compare calendar days (midnight to midnight)
   const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const eventDay = new Date(eventTime.getFullYear(), eventTime.getMonth(), eventTime.getDate());
   const dayDiff = Math.round((eventDay - todayStart) / 86400000);
@@ -91,7 +88,6 @@ function getCountdown(ev) {
   return { text: "In " + dayDiff + " days", level: "later" };
 }
 
-// Update the three stat boxes
 function updateStats() {
   const now = new Date();
   statTotal.textContent = events.length;
@@ -136,12 +132,11 @@ function checkReminders() {
   let changed = false;
 
   events.forEach(function (ev) {
-    // skip: done, already reminded, or no reminder chosen
     if (ev.done || ev.reminded || ev.reminder === undefined || ev.reminder === "") return;
 
     const eventTime = new Date(ev.date + "T" + ev.time);
     const remindAt = new Date(eventTime.getTime() - Number(ev.reminder) * 60000);
-    const tooOld = new Date(eventTime.getTime() + 5 * 60000); // ignore reminders more than 5 min past the event
+    const tooOld = new Date(eventTime.getTime() + 5 * 60000);
 
     if (now >= remindAt && now <= tooOld) {
       new Notification("⏰ " + ev.title, {
@@ -153,12 +148,13 @@ function checkReminders() {
   });
 
   if (changed) saveEvents();
-}-
+}
+
+// ---------- 4. Draw everything on screen ----------
 function renderEvents() {
   eventList.innerHTML = "";
   const list = sortedEvents().filter(matchesFilters);
 
-  // Pick the right "empty" message
   emptyState.hidden = list.length > 0;
   emptyState.textContent =
     events.length === 0
@@ -187,7 +183,6 @@ function renderEvents() {
       (ev.reminder !== undefined && ev.reminder !== "" ? " 🔔" : "");
     li.querySelector(".event-notes").textContent = ev.notes;
 
-    // Countdown badge
     const countdown = getCountdown(ev);
     const badge = li.querySelector(".countdown");
     badge.textContent = countdown.text;
@@ -249,7 +244,5 @@ filterSelect.addEventListener("change", renderEvents);
 renderEvents();
 updateNotifyUI();
 checkReminders();
-setInterval(renderEvents, 60000);   // refresh countdowns every minute
-setInterval(checkReminders, 30000); // check for due reminders every 30 seconds
-renderEvents();
-setInterval(renderEvents, 60000); // refresh countdowns every minute
+setInterval(renderEvents, 60000);
+setInterval(checkReminders, 30000);
