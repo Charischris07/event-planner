@@ -31,7 +31,23 @@
       <textarea id="event-notes" placeholder="Notes (optional)" rows="2"></textarea>
       <button type="submit">Add Event</button>
     </form>
+        <section class="stats">
+      <div class="stat"><span id="stat-total">0</span><small>Total</small></div>
+      <div class="stat"><span id="stat-upcoming">0</span><small>Upcoming</small></div>
+      <div class="stat"><span id="stat-done">0</span><small>Done</small></div>
+    </section>
 
+    <div class="toolbar">
+      <input type="search" id="search-input" placeholder="🔍 Search events...">
+      <select id="filter-category">
+        <option value="all">All categories</option>
+        <option value="study">📚 Study</option>
+        <option value="exam">📝 Exam</option>
+        <option value="meeting">💼 Meeting</option>
+        <option value="personal">🌿 Personal</option>
+        <option value="social">🎉 Social</option>
+      </select>
+    </div>
     <p id="empty-state" class="empty">No events yet. Add your first one above! ✨</p>
     <ul id="event-list"></ul>
   </main>

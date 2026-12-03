@@ -8,6 +8,12 @@ const notesInput = document.getElementById("event-notes");
 const eventList = document.getElementById("event-list");
 const emptyState = document.getElementById("empty-state");
 
+const searchInput = document.getElementById("search-input");
+const filterSelect = document.getElementById("filter-category");
+const statTotal = document.getElementById("stat-total");
+const statUpcoming = document.getElementById("stat-upcoming");
+const statDone = document.getElementById("stat-done");
+
 const STORAGE_KEY = "eventPlannerEvents";
 
 // ---------- 2. Load and save (localStorage) ----------
@@ -16,7 +22,7 @@ function loadEvents() {
     const saved = localStorage.getItem(STORAGE_KEY);
     return saved ? JSON.parse(saved) : [];
   } catch (error) {
-    return []; // if saved data is broken, start fresh
+    return [];
   }
 }
 
@@ -25,11 +31,10 @@ function saveEvents() {
 }
 
 let events = loadEvents();
-let lastAddedId = null; // so only the NEW card plays the entrance animation
+let lastAddedId = null;
 
 // ---------- 3. Helpers ----------
 function sortedEvents() {
-  // sort by "date time" text, earliest first
   return [...events].sort(function (a, b) {
     return (a.date + " " + a.time).localeCompare(b.date + " " + b.time);
   });
@@ -46,11 +51,64 @@ function formatDateTime(date, time) {
   });
 }
 
+// Does this event match the search box and the category filter?
+function matchesFilters(ev) {
+  const query = searchInput.value.trim().toLowerCase();
+  const categoryOk = filterSelect.value === "all" || ev.category === filterSelect.value;
+  const searchOk =
+    ev.title.toLowerCase().includes(query) ||
+    ev.notes.toLowerCase().includes(query);
+  return categoryOk && searchOk;
+}
+
+// Work out the countdown text and its colour style
+function getCountdown(ev) {
+  if (ev.done) return { text: "Completed ✔", level: "done" };
+
+  const now = new Date();
+  const eventTime = new Date(ev.date + "T" + ev.time);
+  const diffMs = eventTime - now;
+
+  if (diffMs < 0) return { text: "Overdue", level: "overdue" };
+
+  const diffMinutes = Math.floor(diffMs / 60000);
+  if (diffMinutes < 60) {
+    return { text: "In " + Math.max(diffMinutes, 1) + " min", level: "soon" };
+  }
+
+  // Compare calendar days (midnight to midnight)
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const eventDay = new Date(eventTime.getFullYear(), eventTime.getMonth(), eventTime.getDate());
+  const dayDiff = Math.round((eventDay - todayStart) / 86400000);
+
+  if (dayDiff === 0) {
+    return { text: "In " + Math.floor(diffMinutes / 60) + " hr", level: "soon" };
+  }
+  if (dayDiff === 1) return { text: "Tomorrow", level: "soon" };
+  return { text: "In " + dayDiff + " days", level: "later" };
+}
+
+// Update the three stat boxes
+function updateStats() {
+  const now = new Date();
+  statTotal.textContent = events.length;
+  statDone.textContent = events.filter(function (e) { return e.done; }).length;
+  statUpcoming.textContent = events.filter(function (e) {
+    return !e.done && new Date(e.date + "T" + e.time) >= now;
+  }).length;
+}
+
 // ---------- 4. Draw everything on screen ----------
 function renderEvents() {
   eventList.innerHTML = "";
-  const list = sortedEvents();
+  const list = sortedEvents().filter(matchesFilters);
+
+  // Pick the right "empty" message
   emptyState.hidden = list.length > 0;
+  emptyState.textContent =
+    events.length === 0
+      ? "No events yet. Add your first one above! ✨"
+      : "No events match your search. 🔎";
 
   list.forEach(function (ev) {
     const li = document.createElement("li");
@@ -58,23 +116,27 @@ function renderEvents() {
     if (ev.done) li.classList.add("done");
     if (ev.id === lastAddedId) li.classList.add("enter");
 
-    // Fixed HTML structure only (no user text inside it)
     li.innerHTML =
       '<input type="checkbox" class="done-check" aria-label="Mark as done">' +
       '<div class="event-info">' +
         '<h3 class="event-title"></h3>' +
         '<p class="event-meta"></p>' +
         '<p class="event-notes"></p>' +
+        '<span class="countdown"></span>' +
       "</div>" +
       '<button class="delete-btn" aria-label="Delete event">✕</button>';
 
-    // User text goes in with textContent, which is safe
     li.querySelector(".event-title").textContent = ev.title;
     li.querySelector(".event-meta").textContent =
       ev.category.toUpperCase() + " • " + formatDateTime(ev.date, ev.time);
     li.querySelector(".event-notes").textContent = ev.notes;
 
-    // Done checkbox
+    // Countdown badge
+    const countdown = getCountdown(ev);
+    const badge = li.querySelector(".countdown");
+    badge.textContent = countdown.text;
+    badge.classList.add(countdown.level);
+
     const checkbox = li.querySelector(".done-check");
     checkbox.checked = ev.done;
     checkbox.addEventListener("change", function () {
@@ -83,19 +145,19 @@ function renderEvents() {
       renderEvents();
     });
 
-    // Delete button: play the exit animation, then remove
     li.querySelector(".delete-btn").addEventListener("click", function () {
       li.classList.add("removing");
       setTimeout(function () {
         events = events.filter(function (e) { return e.id !== ev.id; });
         saveEvents();
         renderEvents();
-      }, 300); // matches the 0.3s CSS animation
+      }, 300);
     });
 
     eventList.appendChild(li);
   });
 
+  updateStats();
   lastAddedId = null;
 }
 
@@ -118,8 +180,13 @@ form.addEventListener("submit", function (event) {
   saveEvents();
   renderEvents();
   form.reset();
-  titleInput.focus(); // cursor goes back to the title, ready for the next one
+  titleInput.focus();
 });
 
-// ---------- 6. Show saved events when the page opens ----------
+// ---------- 6. Search and filter ----------
+searchInput.addEventListener("input", renderEvents);
+filterSelect.addEventListener("change", renderEvents);
+
+// ---------- 7. Start up ----------
 renderEvents();
+setInterval(renderEvents, 60000); // refresh countdowns every minute
