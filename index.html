@@ -12,6 +12,10 @@
       <h1>📅 Event Planner</h1>
       <p class="subtitle">Plan your classes, exams and everything in between.</p>
     </header>
+        <div class="notify-bar">
+      <span id="notify-status"></span>
+      <button type="button" id="notify-btn">🔔 Enable reminders</button>
+    </div>
 
     <form id="event-form" class="card">
       <input type="text" id="event-title" placeholder="Event title" required>
@@ -29,6 +33,13 @@
       </div>
 
       <textarea id="event-notes" placeholder="Notes (optional)" rows="2"></textarea>
+            <select id="event-reminder">
+        <option value="">🔕 No reminder</option>
+        <option value="0">🔔 At event time</option>
+        <option value="10">🔔 10 minutes before</option>
+        <option value="60">🔔 1 hour before</option>
+        <option value="1440">🔔 1 day before</option>
+      </select>
       <button type="submit">Add Event</button>
     </form>
         <section class="stats">

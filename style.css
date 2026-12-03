@@ -160,3 +160,26 @@ button[type="submit"]:hover {
 @media (max-width: 520px) {
   .toolbar { grid-template-columns: 1fr; }
 }
+/* ---------- Reminder bar ---------- */
+.notify-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  background: #eef2ff;
+  color: #3730a3;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-size: 0.9rem;
+}
+.notify-bar button {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.notify-bar button:hover { opacity: 0.9; }
